@@ -10,162 +10,88 @@ spring:
     deserialization:
       fail-on-unknown-properties: true
       accept-float-as-int: false
-
-  # Spring Boot 2.7.x + ShardingSphere-JDBC Spring Boot Starter 5.2.1。
-  # 独立的支付订单示例。使用 pay_order、pay_attempt、pay_receipt 三种逻辑表。
-  # 独立加载示例参数：--spring.config.location=file:./application-payment-reference.yml
-  # 启动前在两个分片各创建三组 _0 到 _7 物理表。复制由 MySQL/数据库平台提供。
-  # 所有 PAY_* 环境变量均为启动输入，其中 PAY_POOL_MAX 和 PAY_KERNEL_THREADS 有示例默认值。
-  # 生产 JDBC URL 使用与服务端兼容的 TLS、可信 CA 和主机名校验。账号口令由部署平台注入。
-  spring:
-    shardingsphere:
-      database:
-        name: pay_oltp
-      mode:
-        type: Cluster
-        repository:
-          type: ZooKeeper
-          props:
-            # 同一环境、同一支付逻辑库的应用副本使用相同 namespace。测试和生产各用自己的。
-            namespace: ${PAY_ZK_NAMESPACE}
-            server-lists: ${PAY_ZK_SERVERS}
-            digest: ${PAY_ZK_DIGEST}
-
-      datasource:
-        # p0/r0 为分片 0 的写/读端点，p1/r1 为分片 1 的写/读端点。
-        # PAY_P0_JDBC_URL 等填写完整 JDBC URL，写端点可使用数据库平台负责主备切换的域名。
-        names: p0,r0,p1,r1
-        p0: &writer
-          type: com.zaxxer.hikari.HikariDataSource
-          driver-class-name: com.mysql.cj.jdbc.Driver
-          jdbc-url: ${PAY_P0_JDBC_URL}
-          username: ${PAY_WRITE_USER}
-          password: ${PAY_WRITE_PASSWORD}
-          # 数值为演算示例。每个 JVM 对每个物理数据源分别创建一个池。
-          maximum-pool-size: ${PAY_POOL_MAX:12}
-          minimum-idle: 1
-          connection-timeout: 1000
-          validation-timeout: 500
-          max-lifetime: 1200000
-        r0: &reader
-          <<: *writer
-          jdbc-url: ${PAY_R0_JDBC_URL}
-          username: ${PAY_READ_USER}
-          password: ${PAY_READ_PASSWORD}
-        p1:
-          <<: *writer
-          jdbc-url: ${PAY_P1_JDBC_URL}
-        r1:
-          <<: *reader
-          jdbc-url: ${PAY_R1_JDBC_URL}
-
-      rules:
-        readwrite-splitting:
-          data-sources:
-            g0:
-              static-strategy:
-                write-data-source-name: p0
-                read-data-source-names: r0
-              load-balancer-name: pay-rr
-            g1:
-              static-strategy:
-                write-data-source-name: p1
-                read-data-source-names: r1
-              load-balancer-name: pay-rr
-          load-balancers:
-            # 此版本 ROUND_ROBIN 对已开启事务的读选写库；事务外普通读选读库。
-            pay-rr:
-              type: ROUND_ROBIN
-
-        sharding:
-          # 应用先按约定算法算出 0..127 的稳定槽号，所有写入、定点查询都携带 route_slot。
-          default-database-strategy:
-            standard:
-              sharding-column: route_slot
-              sharding-algorithm-name: group-by-slot
-          binding-tables:
-            - pay_order,pay_attempt,pay_receipt
-          tables:
-            pay_order:
-              # 指向读写组 g0/g1，每组有 8 张物理订单表。
-              actual-data-nodes: g$->{0..1}.pay_order_$->{0..7}
-              table-strategy:
-                standard:
-                  sharding-column: route_slot
-                  sharding-algorithm-name: order-by-slot
-              audit-strategy: &require-route
-                auditor-names:
-                  - require-slot
-                allow-hint-disable: false
-            pay_attempt:
-              actual-data-nodes: g$->{0..1}.pay_attempt_$->{0..7}
-              table-strategy:
-                standard:
-                  sharding-column: route_slot
-                  sharding-algorithm-name: attempt-by-slot
-              # attempt_id 是技术流水 ID。应用分配对外 pay_no，并按业务唯一键做幂等。
-              key-generate-strategy:
-                column: attempt_id
-                key-generator-name: attempt-id
-              audit-strategy: *require-route
-            pay_receipt:
-              actual-data-nodes: g$->{0..1}.pay_receipt_$->{0..7}
-              table-strategy:
-                standard:
-                  sharding-column: route_slot
-                  sharding-algorithm-name: receipt-by-slot
-              audit-strategy: *require-route
-
-          sharding-algorithms:
-            group-by-slot:
-              type: INLINE
-              props:
-                algorithm-expression: g$->{route_slot.intdiv(64)}
-            order-by-slot:
-              type: INLINE
-              props:
-                algorithm-expression: pay_order_$->{route_slot % 8}
-            attempt-by-slot:
-              type: INLINE
-              props:
-                algorithm-expression: pay_attempt_$->{route_slot % 8}
-            receipt-by-slot:
-              type: INLINE
-              props:
-                algorithm-expression: pay_receipt_$->{route_slot % 8}
-          key-generators:
-            attempt-id:
-              type: SNOWFLAKE
-          auditors:
-            require-slot:
-              type: DML_SHARDING_CONDITIONS
-
-      props:
-        # 常态不输出带业务绑定参数的逻辑/物理 SQL。排障时限时、限定环境采样。
-        sql-show: false
-        # 开启时对分片表结构做元数据一致性检查。表很多时，应测量启动/刷新开销。
-        check-table-metadata-enabled: true
-        # 单条查询在每个数据库实例的连接预算；SQL 仍可能路由到多个分片。
-        max-connections-size-per-query: 1
-        kernel-executor-size: ${PAY_KERNEL_THREADS:8}
-
-  # 示例路由：槽 73 → g1，73 % 8 = 1 → pay_order_1。写端点 p1，普通事务外读端点 r1。
-  # 资金状态判断需要定点读主。5.2.1 可在限定线程/作用域中使用 HintManager.setWriteRouteOnly()。
-  # 银行卡号加密、影子压测、跨库事务等规则按独立的业务需求接入，本示例的订单写事务只涉及一个物理库。
-
-
-  # 支付域与 DDL 约定
-  #   收单服务对规范化的 (merchant_id, out_trade_no) 计算稳定槽号，同商户同外部单号重试必回原槽。
-  #   pay_order 建收单幂等唯一键 (route_slot, merchant_id, out_trade_no)，订单标识为 (route_slot, pay_no)。
-  #   渠道回传含槽的 pay_no 时，服务端取出槽号，再以 route_slot + pay_no 查询或更新。
-  #   默认绑定组只覆盖可沿此规则同路由的三张表，账户余额若按账户号分片需另定事务边界。
-  #
-  # 复核记录（JDK 8、Starter 5.2.1、两个 MySQL 5.6.30 主从对、单节点 ZooKeeper）
-  #   槽 73 的事务写入 p1.pay_order_1，r1 经 MySQL 复制获得该行；g0 的两个端点均无此订单。
-  #   事务外普通读返回 r1 的 server_id；显式事务读、FOR UPDATE、限定作用域的强制读主都返回 p1 的 server_id。
-  #   pay_attempt 的省略 ID 写入返回了 Snowflake 键，同槽 JOIN 读到对应小票。
-  #   pay_order 上不含分片条件的 SELECT COUNT 与 UPDATE 被拒绝。带槽 9 和 73 的 IN 统计读到两组的数据。
-  #   此核验使用本机临时凭据和非 TLS 回环连接；TLS、切主演练、ZooKeeper 仲裁和容量需在部署环境验证。
+  shardingsphere:
+    mode:
+      type: Standalone
+      repository:
+        type: JDBC
+    datasource:
+      names: ds0,ds1
+      ds0:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://${DS0_HOST:127.0.0.1}:${DS0_PORT:33306}/coffee_ds0?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8&connectTimeout=3000&socketTimeout=15000
+        username: ${DB_USER:coffee}
+        password: ${DB_PASSWORD:coffee_local}
+        maximum-pool-size: 8
+        minimum-idle: 1
+        connection-timeout: 5000
+      ds1:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://${DS1_HOST:127.0.0.1}:${DS1_PORT:33307}/coffee_ds1?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8&connectTimeout=3000&socketTimeout=15000
+        username: ${DB_USER:coffee}
+        password: ${DB_PASSWORD:coffee_local}
+        maximum-pool-size: 8
+        minimum-idle: 1
+        connection-timeout: 5000
+    rules:
+      sharding:
+        # bucket 0/1 属于 ds0，bucket 2/3 属于 ds1；同一个桶内的四种业务表共同提交。
+        default-database-strategy:
+          standard:
+            sharding-column: bucket_id
+            sharding-algorithm-name: by-database
+        binding-tables:
+          - customer_order,order_line,receipt
+        tables:
+          customer_order:
+            actual-data-nodes: ds$->{0..1}.customer_order_$->{0..1}
+            table-strategy:
+              standard:
+                sharding-column: bucket_id
+                sharding-algorithm-name: by-customer-order
+          order_line:
+            actual-data-nodes: ds$->{0..1}.order_line_$->{0..1}
+            table-strategy:
+              standard:
+                sharding-column: bucket_id
+                sharding-algorithm-name: by-order-line
+          receipt:
+            actual-data-nodes: ds$->{0..1}.receipt_$->{0..1}
+            table-strategy:
+              standard:
+                sharding-column: bucket_id
+                sharding-algorithm-name: by-receipt
+          sale_stock:
+            actual-data-nodes: ds$->{0..1}.sale_stock_$->{0..1}
+            table-strategy:
+              standard:
+                sharding-column: bucket_id
+                sharding-algorithm-name: by-sale-stock
+        sharding-algorithms:
+          by-database:
+            type: INLINE
+            props:
+              algorithm-expression: ds$->{bucket_id.intdiv(2)}
+          by-customer-order:
+            type: INLINE
+            props:
+              algorithm-expression: customer_order_$->{bucket_id % 2}
+          by-order-line:
+            type: INLINE
+            props:
+              algorithm-expression: order_line_$->{bucket_id % 2}
+          by-receipt:
+            type: INLINE
+            props:
+              algorithm-expression: receipt_$->{bucket_id % 2}
+          by-sale-stock:
+            type: INLINE
+            props:
+              algorithm-expression: sale_stock_$->{bucket_id % 2}
+    props:
+      sql-show: ${SQL_SHOW:true}
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml
