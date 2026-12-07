@@ -22,3 +22,25 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Maven and local IDE output
+target/
+out/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# macOS archive metadata and Python caches from the request scripts
+.DS_Store
+__MACOSX/
+._*
+__pycache__/
+*.py[cod]
+
+# Local Compose environment overrides
+.env
+.env.*
+!.env.example
