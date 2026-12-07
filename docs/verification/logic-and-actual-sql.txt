@@ -1,0 +1,99 @@
+Logic SQL: INSERT INTO customer_order (bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE request_key = request_key
+Actual SQL: ds0 ::: INSERT INTO customer_order_0 (bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE request_key = request_key ::: [0, b30ad2a3-fdc0-4f88-8bc2-904bb0668ae2, 23002, 1000, breakfast-1000, 1, USD, 800, 100, 700, PENDING_PAYMENT, 1796617794047]
+
+Logic SQL: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order WHERE bucket_id = ? AND sale_id = ? AND user_id = ? FOR UPDATE
+Actual SQL: ds0 ::: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order_0 WHERE bucket_id = ? AND sale_id = ? AND user_id = ? FOR UPDATE ::: [0, 23002, 1000]
+
+Logic SQL: UPDATE sale_stock SET available = available - ? WHERE bucket_id = ? AND sale_id = ? AND available >= ?
+Actual SQL: ds0 ::: UPDATE sale_stock_0 SET available = available - ? WHERE bucket_id = ? AND sale_id = ? AND available >= ? ::: [1, 0, 23002, 1]
+
+Logic SQL: INSERT INTO customer_order (bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE request_key = request_key
+Actual SQL: ds0 ::: INSERT INTO customer_order_1 (bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE request_key = request_key ::: [1, 8413328f-3864-4108-ba45-722f987fa151, 23002, 1001, breakfast-1001, 1, USD, 800, 100, 700, PENDING_PAYMENT, 1796617794130]
+
+Logic SQL: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order WHERE bucket_id = ? AND sale_id = ? AND user_id = ? FOR UPDATE
+Actual SQL: ds0 ::: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order_1 WHERE bucket_id = ? AND sale_id = ? AND user_id = ? FOR UPDATE ::: [1, 23002, 1001]
+
+Logic SQL: UPDATE sale_stock SET available = available - ? WHERE bucket_id = ? AND sale_id = ? AND available >= ?
+Actual SQL: ds0 ::: UPDATE sale_stock_1 SET available = available - ? WHERE bucket_id = ? AND sale_id = ? AND available >= ? ::: [1, 1, 23002, 1]
+
+Logic SQL: INSERT INTO customer_order (bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE request_key = request_key
+Actual SQL: ds1 ::: INSERT INTO customer_order_0 (bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE request_key = request_key ::: [2, c74d9a02-baaf-46ad-b562-912a52a7e957, 23002, 1002, breakfast-1002, 1, USD, 800, 100, 700, PENDING_PAYMENT, 1796617794205]
+
+Logic SQL: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order WHERE bucket_id = ? AND sale_id = ? AND user_id = ? FOR UPDATE
+Actual SQL: ds1 ::: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order_0 WHERE bucket_id = ? AND sale_id = ? AND user_id = ? FOR UPDATE ::: [2, 23002, 1002]
+
+Logic SQL: UPDATE sale_stock SET available = available - ? WHERE bucket_id = ? AND sale_id = ? AND available >= ?
+Actual SQL: ds1 ::: UPDATE sale_stock_0 SET available = available - ? WHERE bucket_id = ? AND sale_id = ? AND available >= ? ::: [1, 2, 23002, 1]
+
+Logic SQL: INSERT INTO order_line (bucket_id, order_id, item_code, item_name, unit_price_minor, quantity, line_total_minor) VALUES (?, ?, ?, ?, ?, ?, ?)
+Actual SQL: ds1 ::: INSERT INTO order_line_0 (bucket_id, order_id, item_code, item_name, unit_price_minor, quantity, line_total_minor) VALUES (?, ?, ?, ?, ?, ?, ?) ::: [2, c74d9a02-baaf-46ad-b562-912a52a7e957, cappuccino, Cappuccino, 450, 1, 450]
+
+Logic SQL: INSERT INTO order_line (bucket_id, order_id, item_code, item_name, unit_price_minor, quantity, line_total_minor) VALUES (?, ?, ?, ?, ?, ?, ?)
+Actual SQL: ds1 ::: INSERT INTO order_line_0 (bucket_id, order_id, item_code, item_name, unit_price_minor, quantity, line_total_minor) VALUES (?, ?, ?, ?, ?, ?, ?) ::: [2, c74d9a02-baaf-46ad-b562-912a52a7e957, croissant, Croissant, 350, 1, 350]
+
+Logic SQL: INSERT INTO customer_order (bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE request_key = request_key
+Actual SQL: ds1 ::: INSERT INTO customer_order_1 (bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE request_key = request_key ::: [3, 43683ca8-7d1f-4bf4-a50d-1c8bb2298fc3, 23002, 1003, breakfast-1003, 1, USD, 800, 100, 700, PENDING_PAYMENT, 1796617794288]
+
+Logic SQL: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order WHERE bucket_id = ? AND sale_id = ? AND user_id = ? FOR UPDATE
+Actual SQL: ds1 ::: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order_1 WHERE bucket_id = ? AND sale_id = ? AND user_id = ? FOR UPDATE ::: [3, 23002, 1003]
+
+Logic SQL: UPDATE sale_stock SET available = available - ? WHERE bucket_id = ? AND sale_id = ? AND available >= ?
+Actual SQL: ds1 ::: UPDATE sale_stock_1 SET available = available - ? WHERE bucket_id = ? AND sale_id = ? AND available >= ? ::: [1, 3, 23002, 1]
+
+Logic SQL: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order WHERE bucket_id = ? AND order_id = ?
+Actual SQL: ds1 ::: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order_0 WHERE bucket_id = ? AND order_id = ? ::: [2, c74d9a02-baaf-46ad-b562-912a52a7e957]
+
+Logic SQL: SELECT l.item_code, l.item_name, l.unit_price_minor, l.quantity, l.line_total_minor FROM customer_order o JOIN order_line l ON o.bucket_id = l.bucket_id AND o.order_id = l.order_id WHERE o.bucket_id = ? AND o.order_id = ? ORDER BY l.item_code
+Actual SQL: ds1 ::: SELECT l.item_code, l.item_name, l.unit_price_minor, l.quantity, l.line_total_minor FROM customer_order_0 o JOIN order_line_0 l ON o.bucket_id = l.bucket_id AND o.order_id = l.order_id WHERE o.bucket_id = ? AND o.order_id = ? ORDER BY l.item_code ::: [2, c74d9a02-baaf-46ad-b562-912a52a7e957]
+
+Logic SQL: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order WHERE bucket_id = ? AND order_id = ? FOR UPDATE
+Actual SQL: ds1 ::: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order_0 WHERE bucket_id = ? AND order_id = ? FOR UPDATE ::: [2, c74d9a02-baaf-46ad-b562-912a52a7e957]
+
+Logic SQL: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order WHERE bucket_id = ? AND order_id = ? FOR UPDATE
+Actual SQL: ds1 ::: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order_0 WHERE bucket_id = ? AND order_id = ? FOR UPDATE ::: [2, c74d9a02-baaf-46ad-b562-912a52a7e957]
+
+Logic SQL: UPDATE customer_order SET status = ? WHERE bucket_id = ? AND order_id = ? AND status = 'PENDING_PAYMENT'
+Actual SQL: ds1 ::: UPDATE customer_order_0 SET status = ? WHERE bucket_id = ? AND order_id = ? AND status = 'PENDING_PAYMENT' ::: [PAID, 2, c74d9a02-baaf-46ad-b562-912a52a7e957]
+
+Logic SQL: INSERT INTO receipt (bucket_id, order_id, currency, total_minor, paid_at_ms) VALUES (?, ?, ?, ?, ?)
+Actual SQL: ds1 ::: INSERT INTO receipt_0 (bucket_id, order_id, currency, total_minor, paid_at_ms) VALUES (?, ?, ?, ?, ?) ::: [2, c74d9a02-baaf-46ad-b562-912a52a7e957, USD, 700, 1796616894427]
+
+Logic SQL: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order WHERE bucket_id = ? AND order_id = ? FOR UPDATE
+Actual SQL: ds1 ::: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order_0 WHERE bucket_id = ? AND order_id = ? FOR UPDATE ::: [2, c74d9a02-baaf-46ad-b562-912a52a7e957]
+
+Logic SQL: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order WHERE bucket_id = ? AND order_id = ?
+Actual SQL: ds1 ::: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order_0 WHERE bucket_id = ? AND order_id = ? ::: [2, c74d9a02-baaf-46ad-b562-912a52a7e957]
+
+Logic SQL: SELECT order_id, currency, total_minor, paid_at_ms FROM receipt WHERE bucket_id = ? AND order_id = ?
+Actual SQL: ds1 ::: SELECT order_id, currency, total_minor, paid_at_ms FROM receipt_0 WHERE bucket_id = ? AND order_id = ? ::: [2, c74d9a02-baaf-46ad-b562-912a52a7e957]
+
+Logic SQL: INSERT INTO customer_order (bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE request_key = request_key
+Actual SQL: ds1 ::: INSERT INTO customer_order_0 (bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE request_key = request_key ::: [2, d2586cd3-21a9-4f5d-90ea-bbd2c41c1987, 23002, 1002, breakfast-1002, 1, USD, 800, 100, 700, PENDING_PAYMENT, 1796617794477]
+
+Logic SQL: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order WHERE bucket_id = ? AND sale_id = ? AND user_id = ? FOR UPDATE
+Actual SQL: ds1 ::: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order_0 WHERE bucket_id = ? AND sale_id = ? AND user_id = ? FOR UPDATE ::: [2, 23002, 1002]
+
+Logic SQL: SELECT l.item_code, l.item_name, l.unit_price_minor, l.quantity, l.line_total_minor FROM customer_order o JOIN order_line l ON o.bucket_id = l.bucket_id AND o.order_id = l.order_id WHERE o.bucket_id = ? AND o.order_id = ? ORDER BY l.item_code
+Actual SQL: ds1 ::: SELECT l.item_code, l.item_name, l.unit_price_minor, l.quantity, l.line_total_minor FROM customer_order_0 o JOIN order_line_0 l ON o.bucket_id = l.bucket_id AND o.order_id = l.order_id WHERE o.bucket_id = ? AND o.order_id = ? ORDER BY l.item_code ::: [2, c74d9a02-baaf-46ad-b562-912a52a7e957]
+
+Logic SQL: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order WHERE bucket_id = ? AND order_id = ?
+Actual SQL: ds1 ::: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order_0 WHERE bucket_id = ? AND order_id = ? ::: [2, c74d9a02-baaf-46ad-b562-912a52a7e957]
+
+Logic SQL: SELECT l.item_code, l.item_name, l.unit_price_minor, l.quantity, l.line_total_minor FROM customer_order o JOIN order_line l ON o.bucket_id = l.bucket_id AND o.order_id = l.order_id WHERE o.bucket_id = ? AND o.order_id = ? ORDER BY l.item_code
+Actual SQL: ds1 ::: SELECT l.item_code, l.item_name, l.unit_price_minor, l.quantity, l.line_total_minor FROM customer_order_0 o JOIN order_line_0 l ON o.bucket_id = l.bucket_id AND o.order_id = l.order_id WHERE o.bucket_id = ? AND o.order_id = ? ORDER BY l.item_code ::: [2, c74d9a02-baaf-46ad-b562-912a52a7e957]
+
+Logic SQL: INSERT INTO customer_order (bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE request_key = request_key
+Actual SQL: ds1 ::: INSERT INTO customer_order_0 (bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE request_key = request_key ::: [2, c35c1619-95d3-479a-8b26-0c8d24d4c9d6, 23002, 1002, breakfast-1002, 2, USD, 1600, 200, 1400, PENDING_PAYMENT, 1796617794574]
+
+Logic SQL: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order WHERE bucket_id = ? AND sale_id = ? AND user_id = ? FOR UPDATE
+Actual SQL: ds1 ::: SELECT   bucket_id, order_id, sale_id, user_id, request_key, quantity, currency, subtotal_minor, discount_minor, total_minor, status, expires_at_ms FROM customer_order_0 WHERE bucket_id = ? AND sale_id = ? AND user_id = ? FOR UPDATE ::: [2, 23002, 1002]
+
+Logic SQL: UPDATE sale_stock SET available = available + ? WHERE bucket_id = ? AND sale_id = ? AND available + ? <= capacity
+Actual SQL: ds1 ::: UPDATE sale_stock_1 SET available = available + ? WHERE bucket_id = ? AND sale_id = ? AND available + ? <= capacity ::: [1, 3, 23002, 1]
+
+Logic SQL: SELECT COUNT(*) FROM customer_order WHERE sale_id = ?
+Actual SQL: ds0 ::: SELECT COUNT(*) FROM customer_order_0 WHERE sale_id = ? UNION ALL SELECT COUNT(*) FROM customer_order_1 WHERE sale_id = ? ::: [23002, 23002]
+
+Logic SQL: SELECT COUNT(*) FROM customer_order WHERE sale_id = ?
+Actual SQL: ds1 ::: SELECT COUNT(*) FROM customer_order_0 WHERE sale_id = ? UNION ALL SELECT COUNT(*) FROM customer_order_1 WHERE sale_id = ? ::: [23002, 23002]
+

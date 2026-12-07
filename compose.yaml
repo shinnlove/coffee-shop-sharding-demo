@@ -1,0 +1,61 @@
+name: coffee-shop-sharding
+x-mysql: &mysql
+  image: coffee-shop-sharding-mysql:5.6.30
+  platform: linux/amd64
+  healthcheck:
+    test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --no-defaults -h127.0.0.1 -u\"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -Nse 'SELECT COUNT(*) FROM sale_stock_0'"]
+    interval: 3s
+    timeout: 3s
+    retries: 40
+    start_period: 30s
+x-db-env: &db-env
+  MYSQL_USER: ${DB_USER:-coffee}
+  MYSQL_PASSWORD: ${DB_PASSWORD:-coffee_local}
+  MYSQL_ROOT_PASSWORD: ${DEMO_ROOT_PASSWORD:-coffee_root_local}
+services:
+  ds0:
+    <<: *mysql
+    build:
+      context: .
+      dockerfile: docker/mysql/Dockerfile
+    environment:
+      <<: *db-env
+      MYSQL_DATABASE: coffee_ds0
+      SHARD_INDEX: "0"
+    ports:
+      - "127.0.0.1:${DS0_PORT:-33306}:3306"
+    volumes:
+      - ds0-data:/var/lib/mysql
+  ds1:
+    <<: *mysql
+    pull_policy: never
+    environment:
+      <<: *db-env
+      MYSQL_DATABASE: coffee_ds1
+      SHARD_INDEX: "1"
+    ports:
+      - "127.0.0.1:${DS1_PORT:-33307}:3306"
+    volumes:
+      - ds1-data:/var/lib/mysql
+  app:
+    build: .
+    depends_on:
+      ds0:
+        condition: service_healthy
+      ds1:
+        condition: service_healthy
+    environment:
+      DS0_HOST: ds0
+      DS0_PORT: "3306"
+      DS1_HOST: ds1
+      DS1_PORT: "3306"
+      DB_USER: ${DB_USER:-coffee}
+      DB_PASSWORD: ${DB_PASSWORD:-coffee_local}
+      HOLD_SECONDS: ${HOLD_SECONDS:-900}
+      EXPIRY_SCAN_MS: ${EXPIRY_SCAN_MS:-15000}
+      SQL_SHOW: ${SQL_SHOW:-true}
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8088}:8088"
+volumes:
+  ds0-data:
+  ds1-data:

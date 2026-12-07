@@ -1,0 +1,41 @@
+@startuml
+skinparam defaultFontName Noto Sans CJK SC
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #233B38
+skinparam ArrowColor #48706B
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 10
+skinparam rectangleBackgroundColor #EFF7F4
+skinparam rectangleBorderColor #60837B
+skinparam databaseBackgroundColor #FAF0DD
+skinparam databaseBorderColor #947440
+skinparam activityBackgroundColor #EFF7F4
+skinparam activityBorderColor #5D8179
+skinparam stateBackgroundColor #EEF5F2
+skinparam stateBorderColor #60837B
+skinparam classBackgroundColor #F0F6F3
+skinparam classBorderColor #688A80
+skinparam sequenceParticipantBackgroundColor #EFF7F4
+skinparam sequenceParticipantBorderColor #60837B
+skinparam sequenceLifeLineBorderColor #9EB0AB
+skinparam noteBackgroundColor #FBF2DF
+skinparam noteBorderColor #BCA374
+skinparam packageStyle rectangle
+rectangle "顾客请求\nX-User-Id + Idempotency-Key" as req
+package "Spring Boot 进程" {
+  rectangle "FlashSaleController\n身份、入参、HTTP 响应" as controller
+  rectangle "FlashOrderService / CheckoutService\n库存占用、订单状态、本地事务" as svc
+  rectangle "MyBatis Mapper XML\n逻辑表名 + bucket_id 参数" as sql
+  rectangle "ShardingSphere-JDBC\n路由、SQL 改写、物理连接" as jdbc
+  controller -down-> svc
+  svc -down-> sql
+  sql -down-> jdbc
+}
+database "ds0 · coffee_ds0\n桶 0 → 后缀 _0\n桶 1 → 后缀 _1" as ds0
+database "ds1 · coffee_ds1\n桶 2 → 后缀 _0\n桶 3 → 后缀 _1" as ds1
+req -down-> controller
+jdbc --> ds0 : Hikari
+jdbc --> ds1 : Hikari
+@enduml

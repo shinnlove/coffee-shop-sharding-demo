@@ -1,0 +1,40 @@
+@startuml
+skinparam defaultFontName Noto Sans CJK SC
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #233B38
+skinparam ArrowColor #48706B
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 10
+skinparam rectangleBackgroundColor #EFF7F4
+skinparam rectangleBorderColor #60837B
+skinparam databaseBackgroundColor #FAF0DD
+skinparam databaseBorderColor #947440
+skinparam activityBackgroundColor #EFF7F4
+skinparam activityBorderColor #5D8179
+skinparam stateBackgroundColor #EEF5F2
+skinparam stateBorderColor #60837B
+skinparam classBackgroundColor #F0F6F3
+skinparam classBorderColor #688A80
+skinparam sequenceParticipantBackgroundColor #EFF7F4
+skinparam sequenceParticipantBorderColor #60837B
+skinparam sequenceLifeLineBorderColor #9EB0AB
+skinparam noteBackgroundColor #FBF2DF
+skinparam noteBorderColor #BCA374
+state "待付款\nPENDING_PAYMENT" as Pending
+state "已付\nPAID" as Paid #E0F2E9
+state "已取消\nCANCELLED" as Cancelled
+state "已过期\nEXPIRED" as Expired
+[*] --> Pending : 占用配额 + 写两条明细
+Pending --> Pending : 模拟拒付，保留名额
+Pending --> Paid : 截止前批准 / 写小票
+Pending --> Cancelled : 截止前取消 / 归还配额
+Pending --> Expired : 扫描或操作发现到期 / 归还配额
+Paid --> Paid : 重复批准 / 返回已成功
+Cancelled --> Cancelled : 重复取消 / 返回已取消
+note bottom of Expired
+  三种终态共用同一把订单行锁。
+  到期后收到付款请求，先提交关单，再返回 409。
+end note
+@enduml

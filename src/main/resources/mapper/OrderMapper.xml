@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coffee.dao.mapper.OrderMapper">
+
+    <!-- 唯一键按活动和用户判定。命中旧单时原样保留其请求键、份数和状态。 -->
+    <insert id="claim">
+        INSERT INTO customer_order
+            (bucket_id, order_id, sale_id, user_id, request_key, quantity, currency,
+             subtotal_minor, discount_minor, total_minor, status, expires_at_ms)
+        VALUES
+            (#{bucketId}, #{orderId}, #{saleId}, #{userId}, #{requestKey}, #{quantity}, #{currency},
+             #{subtotalMinor}, #{discountMinor}, #{totalMinor}, #{status}, #{expiresAtMs})
+        ON DUPLICATE KEY UPDATE request_key = request_key
+    </insert>
+
+    <sql id="columns">
+        bucket_id, order_id, sale_id, user_id, request_key, quantity, currency,
+        subtotal_minor, discount_minor, total_minor, status, expires_at_ms
+    </sql>
+
+    <select id="lockBuyerOrder" resultType="com.example.coffee.dao.model.OrderDO">
+        SELECT <include refid="columns"/> FROM customer_order
+        WHERE bucket_id = #{bucket} AND sale_id = #{sale} AND user_id = #{user} FOR UPDATE
+    </select>
+
+    <select id="find" resultType="com.example.coffee.dao.model.OrderDO">
+        SELECT <include refid="columns"/> FROM customer_order
+        WHERE bucket_id = #{bucket} AND order_id = #{id}
+        <if test="lock">FOR UPDATE</if>
+    </select>
+
+    <insert id="insertLine">
+        INSERT INTO order_line
+            (bucket_id, order_id, item_code, item_name, unit_price_minor, quantity, line_total_minor)
+        VALUES
+            (#{order.bucketId}, #{order.orderId}, #{line.itemId}, #{line.name},
+             #{line.unitPriceMinor}, #{line.quantity}, #{line.lineTotalMinor})
+    </insert>
+
+    <resultMap id="line" type="com.example.coffee.domain.model.OrderLine">
+        <constructor>
+            <arg column="item_code" javaType="string"/>
+            <arg column="item_name" javaType="string"/>
+            <arg column="unit_price_minor" javaType="_long"/>
+            <arg column="quantity" javaType="_int"/>
+            <arg column="line_total_minor" javaType="_long"/>
+        </constructor>
+    </resultMap>
+    <!-- 此 JOIN 既读回价格快照，也能在 Actual SQL 看到同库同后缀的两张绑定表。 -->
+    <select id="lines" resultMap="line">
+        SELECT l.item_code, l.item_name, l.unit_price_minor, l.quantity, l.line_total_minor
+          FROM customer_order o JOIN order_line l ON o.bucket_id = l.bucket_id AND o.order_id = l.order_id
+         WHERE o.bucket_id = #{bucket} AND o.order_id = #{id}
+         ORDER BY l.item_code
+    </select>
+
+    <update id="finish">
+        UPDATE customer_order SET status = #{status}
+        WHERE bucket_id = #{bucket} AND order_id = #{id} AND status = 'PENDING_PAYMENT'
+    </update>
+
+    <select id="due" resultType="string">
+        SELECT order_id FROM customer_order
+        WHERE bucket_id = #{bucket} AND status = 'PENDING_PAYMENT' AND expires_at_ms &lt;= #{now}
+        ORDER BY expires_at_ms, order_id LIMIT 50
+    </select>
+
+    <select id="countBySale" resultType="long">
+        SELECT COUNT(*) FROM customer_order WHERE sale_id = #{sale}
+    </select>
+</mapper>
