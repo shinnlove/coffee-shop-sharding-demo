@@ -1,0 +1,6 @@
+{"orderId":"85b8cdcb-0c44-4678-9951-0ed7cf93b832","saleId":22001,"userId":1002,"bucketId":2,"quantity":1,"currency":"USD","subtotalMinor":800,"discountMinor":100,"totalMinor":700,"expiresAtMs":1796617401721,"status":"PAID","lines":[{"itemId":"cappuccino","name":"Cappuccino","unitPriceMinor":450,"quantity":1,"lineTotalMinor":450},{"itemId":"croissant","name":"Croissant","unitPriceMinor":350,"quantity":1,"lineTotalMinor":350}]}
+{"orderId":"85b8cdcb-0c44-4678-9951-0ed7cf93b832","currency":"USD","totalMinor":700,"paidAtMs":1796616502018}
+ds0/_0 · 桶 0 · 配额 3 = 可售 2 + 待付及已付 1 · 订单 1 · 明细 2 · 小票与路由通过
+ds0/_1 · 桶 1 · 配额 3 = 可售 2 + 待付及已付 1 · 订单 1 · 明细 2 · 小票与路由通过
+ds1/_0 · 桶 2 · 配额 3 = 可售 2 + 待付及已付 1 · 订单 1 · 明细 2 · 小票与路由通过
+ds1/_1 · 桶 3 · 配额 3 = 可售 3 + 待付及已付 0 · 订单 1 · 明细 2 · 小票与路由通过

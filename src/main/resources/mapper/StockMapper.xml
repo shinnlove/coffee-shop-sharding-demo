@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coffee.dao.mapper.StockMapper">
+
+    <select id="available" resultType="int">
+        SELECT available FROM sale_stock WHERE bucket_id = #{bucket} AND sale_id = #{sale}
+    </select>
+
+    <!-- 库存判断与扣减是同一条 SQL；即使两个实例同时争最后一份，也只有一个能更新成功。 -->
+    <update id="reserve">
+        UPDATE sale_stock SET available = available - #{quantity}
+         WHERE bucket_id = #{bucket} AND sale_id = #{sale} AND available &gt;= #{quantity}
+    </update>
+
+    <update id="release">
+        UPDATE sale_stock SET available = available + #{quantity}
+         WHERE bucket_id = #{bucket} AND sale_id = #{sale} AND available + #{quantity} &lt;= capacity
+    </update>
+</mapper>

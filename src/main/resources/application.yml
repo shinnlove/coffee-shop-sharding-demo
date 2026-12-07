@@ -1,0 +1,105 @@
+server:
+  port: ${HTTP_PORT:8088}
+  tomcat:
+    threads:
+      max: 64
+    accept-count: 64
+
+spring:
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      accept-float-as-int: false
+  shardingsphere:
+    mode:
+      type: Standalone
+      repository:
+        type: JDBC
+    datasource:
+      names: ds0,ds1
+      ds0:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://${DS0_HOST:127.0.0.1}:${DS0_PORT:33306}/coffee_ds0?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8&connectTimeout=3000&socketTimeout=15000
+        username: ${DB_USER:coffee}
+        password: ${DB_PASSWORD:coffee_local}
+        maximum-pool-size: 8
+        minimum-idle: 1
+        connection-timeout: 5000
+      ds1:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://${DS1_HOST:127.0.0.1}:${DS1_PORT:33307}/coffee_ds1?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8&connectTimeout=3000&socketTimeout=15000
+        username: ${DB_USER:coffee}
+        password: ${DB_PASSWORD:coffee_local}
+        maximum-pool-size: 8
+        minimum-idle: 1
+        connection-timeout: 5000
+    rules:
+      sharding:
+        # bucket 0/1 属于 ds0，bucket 2/3 属于 ds1；同一个桶内的四种业务表共同提交。
+        default-database-strategy:
+          standard:
+            sharding-column: bucket_id
+            sharding-algorithm-name: by-database
+        binding-tables:
+          - customer_order,order_line,receipt
+        tables:
+          customer_order:
+            actual-data-nodes: ds$->{0..1}.customer_order_$->{0..1}
+            table-strategy:
+              standard:
+                sharding-column: bucket_id
+                sharding-algorithm-name: by-customer-order
+          order_line:
+            actual-data-nodes: ds$->{0..1}.order_line_$->{0..1}
+            table-strategy:
+              standard:
+                sharding-column: bucket_id
+                sharding-algorithm-name: by-order-line
+          receipt:
+            actual-data-nodes: ds$->{0..1}.receipt_$->{0..1}
+            table-strategy:
+              standard:
+                sharding-column: bucket_id
+                sharding-algorithm-name: by-receipt
+          sale_stock:
+            actual-data-nodes: ds$->{0..1}.sale_stock_$->{0..1}
+            table-strategy:
+              standard:
+                sharding-column: bucket_id
+                sharding-algorithm-name: by-sale-stock
+        sharding-algorithms:
+          by-database:
+            type: INLINE
+            props:
+              algorithm-expression: ds$->{bucket_id.intdiv(2)}
+          by-customer-order:
+            type: INLINE
+            props:
+              algorithm-expression: customer_order_$->{bucket_id % 2}
+          by-order-line:
+            type: INLINE
+            props:
+              algorithm-expression: order_line_$->{bucket_id % 2}
+          by-receipt:
+            type: INLINE
+            props:
+              algorithm-expression: receipt_$->{bucket_id % 2}
+          by-sale-stock:
+            type: INLINE
+            props:
+              algorithm-expression: sale_stock_$->{bucket_id % 2}
+    props:
+      sql-show: ${SQL_SHOW:true}
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    # 加锁读必须重新访问数据库，尤其是同一事务内从占单转入读单时。
+    local-cache-scope: STATEMENT
+
+coffee:
+  hold-seconds: ${HOLD_SECONDS:900}
+  expiry-scan-ms: ${EXPIRY_SCAN_MS:15000}

@@ -1,0 +1,58 @@
+@startuml
+skinparam defaultFontName Noto Sans CJK SC
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #233B38
+skinparam ArrowColor #48706B
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 10
+skinparam rectangleBackgroundColor #EFF7F4
+skinparam rectangleBorderColor #60837B
+skinparam databaseBackgroundColor #FAF0DD
+skinparam databaseBorderColor #947440
+skinparam activityBackgroundColor #EFF7F4
+skinparam activityBorderColor #5D8179
+skinparam stateBackgroundColor #EEF5F2
+skinparam stateBorderColor #60837B
+skinparam classBackgroundColor #F0F6F3
+skinparam classBorderColor #688A80
+skinparam sequenceParticipantBackgroundColor #EFF7F4
+skinparam sequenceParticipantBorderColor #60837B
+skinparam sequenceLifeLineBorderColor #9EB0AB
+skinparam noteBackgroundColor #FBF2DF
+skinparam noteBorderColor #BCA374
+hide circle
+skinparam linetype ortho
+entity "sale_stock\n活动配额" as stock {
+  * bucket_id : INT <<PK>>
+  * sale_id : BIGINT <<PK>>
+  --
+  capacity : INT
+  available : INT
+}
+entity "customer_order\n订单" as ord {
+  * bucket_id : INT <<PK>>
+  * order_id : UUID 字符串 <<PK>>
+  --
+  sale_id, user_id, request_key
+  quantity, currency
+  subtotal_minor, discount_minor, total_minor
+  status, expires_at_ms
+  UK (bucket_id, sale_id, user_id)
+}
+entity "order_line\n商品快照" as line {
+  * bucket_id, order_id, item_code <<PK>>
+  --
+  item_name, quantity
+  unit_price_minor, line_total_minor
+}
+entity "receipt\n支付小票" as receipt {
+  * bucket_id, order_id <<PK>>
+  --
+  currency, total_minor, paid_at_ms
+}
+stock ||--o{ ord
+ord ||--|{ line
+ord ||--o| receipt
+@enduml

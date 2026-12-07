@@ -1,0 +1,48 @@
+@startuml
+skinparam defaultFontName Noto Sans CJK SC
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #233B38
+skinparam ArrowColor #48706B
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 10
+skinparam rectangleBackgroundColor #EFF7F4
+skinparam rectangleBorderColor #60837B
+skinparam databaseBackgroundColor #FAF0DD
+skinparam databaseBorderColor #947440
+skinparam activityBackgroundColor #EFF7F4
+skinparam activityBorderColor #5D8179
+skinparam stateBackgroundColor #EEF5F2
+skinparam stateBorderColor #60837B
+skinparam classBackgroundColor #F0F6F3
+skinparam classBorderColor #688A80
+skinparam sequenceParticipantBackgroundColor #EFF7F4
+skinparam sequenceParticipantBorderColor #60837B
+skinparam sequenceLifeLineBorderColor #9EB0AB
+skinparam noteBackgroundColor #FBF2DF
+skinparam noteBorderColor #BCA374
+autonumber
+actor "顾客" as U
+participant "FlashSaleController" as C
+participant "CheckoutService\nSpring 事务代理" as S
+database "ds1 / 后缀 _0\n用户 1002" as D
+U -> C : POST payments/mock · APPROVE
+C -> S : pay(1002, orderId, APPROVE)
+S -> D : 锁订单 SELECT ... FOR UPDATE
+D --> S : 返回最新状态与截止时间
+alt 待付款且未到期
+  S -> D : UPDATE customer_order_0 → PAID
+  S -> D : INSERT receipt_0
+  S -> D : COMMIT
+  S --> C : APPROVED
+else 已付款且再次批准
+  S -> D : 结束事务
+  S --> C : APPROVED
+else 待付款但已到期
+  S -> D : UPDATE → EXPIRED，归还 sale_stock_0
+  S -> D : COMMIT
+  S --> C : EXPIRED
+end
+C --> U : 200 APPROVED 或 409 ORDER_CLOSED
+@enduml

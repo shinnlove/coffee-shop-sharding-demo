@@ -1,0 +1,60 @@
+@startuml
+skinparam defaultFontName Noto Sans CJK SC
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #233B38
+skinparam ArrowColor #48706B
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 10
+skinparam rectangleBackgroundColor #EFF7F4
+skinparam rectangleBorderColor #60837B
+skinparam databaseBackgroundColor #FAF0DD
+skinparam databaseBorderColor #947440
+skinparam activityBackgroundColor #EFF7F4
+skinparam activityBorderColor #5D8179
+skinparam stateBackgroundColor #EEF5F2
+skinparam stateBorderColor #60837B
+skinparam classBackgroundColor #F0F6F3
+skinparam classBorderColor #688A80
+skinparam sequenceParticipantBackgroundColor #EFF7F4
+skinparam sequenceParticipantBorderColor #60837B
+skinparam sequenceLifeLineBorderColor #9EB0AB
+skinparam noteBackgroundColor #FBF2DF
+skinparam noteBorderColor #BCA374
+hide empty members
+hide circle
+class FlashSaleController
+class FlashOrderService {
+  create(sale, user, key, quantity)
+  get(user, id)
+  receipt(user, id)
+}
+class CheckoutService {
+  pay(user, id, intent)
+  cancel(user, id)
+  expire(bucket, id)
+}
+class ExpiryScanner
+class OrderRepository {
+  owned(bucket, id, user, lock)
+  finish(order, status)
+}
+interface OrderMapper
+interface StockMapper
+interface ReceiptMapper
+FlashSaleController --> FlashOrderService
+FlashSaleController --> CheckoutService
+FlashSaleController ..> OrderMapper : 全活动计数
+ExpiryScanner ..> OrderMapper : 每桶查到期单
+ExpiryScanner --> CheckoutService
+FlashOrderService --> OrderRepository
+CheckoutService --> OrderRepository
+OrderRepository --> OrderMapper
+FlashOrderService ..> OrderMapper
+FlashOrderService ..> StockMapper
+FlashOrderService ..> ReceiptMapper
+CheckoutService ..> OrderMapper
+CheckoutService ..> StockMapper
+CheckoutService ..> ReceiptMapper
+@enduml

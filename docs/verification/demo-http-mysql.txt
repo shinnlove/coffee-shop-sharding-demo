@@ -1,0 +1,113 @@
+已核对场次 23002，四桶初始配额各 3 份
+POST /flash-sales/23002/orders  user=1000  HTTP 201
+{"orderId":"b30ad2a3-fdc0-4f88-8bc2-904bb0668ae2","saleId":23002,"userId":1000,"bucketId":0,"quantity":1,"currency":"USD","subtotalMinor":800,"discountMinor":100,"totalMinor":700,"expiresAtMs":1796617794047,"status":"PENDING_PAYMENT","lines":[{"itemId":"cappuccino","name":"Cappuccino","unitPriceMinor":450,"quantity":1,"lineTotalMinor":450},{"itemId":"croissant","name":"Croissant","unitPriceMinor":350,"quantity":1,"lineTotalMinor":350}]}
+POST /flash-sales/23002/orders  user=1001  HTTP 201
+{"orderId":"8413328f-3864-4108-ba45-722f987fa151","saleId":23002,"userId":1001,"bucketId":1,"quantity":1,"currency":"USD","subtotalMinor":800,"discountMinor":100,"totalMinor":700,"expiresAtMs":1796617794130,"status":"PENDING_PAYMENT","lines":[{"itemId":"cappuccino","name":"Cappuccino","unitPriceMinor":450,"quantity":1,"lineTotalMinor":450},{"itemId":"croissant","name":"Croissant","unitPriceMinor":350,"quantity":1,"lineTotalMinor":350}]}
+POST /flash-sales/23002/orders  user=1002  HTTP 201
+{"orderId":"c74d9a02-baaf-46ad-b562-912a52a7e957","saleId":23002,"userId":1002,"bucketId":2,"quantity":1,"currency":"USD","subtotalMinor":800,"discountMinor":100,"totalMinor":700,"expiresAtMs":1796617794205,"status":"PENDING_PAYMENT","lines":[{"itemId":"cappuccino","name":"Cappuccino","unitPriceMinor":450,"quantity":1,"lineTotalMinor":450},{"itemId":"croissant","name":"Croissant","unitPriceMinor":350,"quantity":1,"lineTotalMinor":350}]}
+POST /flash-sales/23002/orders  user=1003  HTTP 201
+{"orderId":"43683ca8-7d1f-4bf4-a50d-1c8bb2298fc3","saleId":23002,"userId":1003,"bucketId":3,"quantity":1,"currency":"USD","subtotalMinor":800,"discountMinor":100,"totalMinor":700,"expiresAtMs":1796617794288,"status":"PENDING_PAYMENT","lines":[{"itemId":"cappuccino","name":"Cappuccino","unitPriceMinor":450,"quantity":1,"lineTotalMinor":450},{"itemId":"croissant","name":"Croissant","unitPriceMinor":350,"quantity":1,"lineTotalMinor":350}]}
+GET /orders/c74d9a02-baaf-46ad-b562-912a52a7e957  user=1002  HTTP 200
+{"orderId":"c74d9a02-baaf-46ad-b562-912a52a7e957","saleId":23002,"userId":1002,"bucketId":2,"quantity":1,"currency":"USD","subtotalMinor":800,"discountMinor":100,"totalMinor":700,"expiresAtMs":1796617794205,"status":"PENDING_PAYMENT","lines":[{"itemId":"cappuccino","name":"Cappuccino","unitPriceMinor":450,"quantity":1,"lineTotalMinor":450},{"itemId":"croissant","name":"Croissant","unitPriceMinor":350,"quantity":1,"lineTotalMinor":350}]}
+POST /orders/c74d9a02-baaf-46ad-b562-912a52a7e957/payments/mock  user=1002  HTTP 200
+{"outcome":"DECLINED"}
+POST /orders/c74d9a02-baaf-46ad-b562-912a52a7e957/payments/mock  user=1002  HTTP 200
+{"outcome":"APPROVED"}
+POST /orders/c74d9a02-baaf-46ad-b562-912a52a7e957/payments/mock  user=1002  HTTP 200
+{"outcome":"APPROVED"}
+GET /orders/c74d9a02-baaf-46ad-b562-912a52a7e957/receipt  user=1002  HTTP 200
+{"orderId":"c74d9a02-baaf-46ad-b562-912a52a7e957","currency":"USD","totalMinor":700,"paidAtMs":1796616894427}
+POST /flash-sales/23002/orders  user=1002  HTTP 201
+{"orderId":"c74d9a02-baaf-46ad-b562-912a52a7e957","saleId":23002,"userId":1002,"bucketId":2,"quantity":1,"currency":"USD","subtotalMinor":800,"discountMinor":100,"totalMinor":700,"expiresAtMs":1796617794205,"status":"PENDING_PAYMENT","lines":[{"itemId":"cappuccino","name":"Cappuccino","unitPriceMinor":450,"quantity":1,"lineTotalMinor":450},{"itemId":"croissant","name":"Croissant","unitPriceMinor":350,"quantity":1,"lineTotalMinor":350}]}
+GET /orders/c74d9a02-baaf-46ad-b562-912a52a7e957  user=1002  HTTP 200
+{"orderId":"c74d9a02-baaf-46ad-b562-912a52a7e957","saleId":23002,"userId":1002,"bucketId":2,"quantity":1,"currency":"USD","subtotalMinor":800,"discountMinor":100,"totalMinor":700,"expiresAtMs":1796617794205,"status":"PAID","lines":[{"itemId":"cappuccino","name":"Cappuccino","unitPriceMinor":450,"quantity":1,"lineTotalMinor":450},{"itemId":"croissant","name":"Croissant","unitPriceMinor":350,"quantity":1,"lineTotalMinor":350}]}
+POST /flash-sales/23002/orders  user=1002  HTTP 409
+{"code":"KEY_REUSED","message":"同一幂等键对应的购买份数发生了变化"}
+POST /orders/43683ca8-7d1f-4bf4-a50d-1c8bb2298fc3/cancel  user=1003  HTTP 200
+{"outcome":"CANCELLED"}
+GET /flash-sales/23002/summary  user=1002  HTTP 200
+{"orders":4}
++---------------+--------------------------------------+-------------+
+| mysql_version | server_uuid                          | physical_db |
++---------------+--------------------------------------+-------------+
+| 5.6.30        | 701a3a55-f1f3-11f1-b73d-d242d5647623 | coffee_ds0  |
++---------------+--------------------------------------+-------------+
+ds0 / customer_order_0 · order_line_0 · receipt_0 · sale_stock_0
++-----------+----------+-----------+
+| bucket_id | capacity | available |
++-----------+----------+-----------+
+|         0 |        3 |         2 |
++-----------+----------+-----------+
++---------+--------------------------------------+----------+----------------+----------------+-------------+-----------------+
+| user_id | order_id                             | quantity | subtotal_minor | discount_minor | total_minor | status          |
++---------+--------------------------------------+----------+----------------+----------------+-------------+-----------------+
+|    1000 | b30ad2a3-fdc0-4f88-8bc2-904bb0668ae2 |        1 |            800 |            100 |         700 | PENDING_PAYMENT |
++---------+--------------------------------------+----------+----------------+----------------+-------------+-----------------+
++--------------------------------------+------------+----------+------------------+
+| order_id                             | item_code  | quantity | line_total_minor |
++--------------------------------------+------------+----------+------------------+
+| b30ad2a3-fdc0-4f88-8bc2-904bb0668ae2 | cappuccino |        1 |              450 |
+| b30ad2a3-fdc0-4f88-8bc2-904bb0668ae2 | croissant  |        1 |              350 |
++--------------------------------------+------------+----------+------------------+
+ds0 / customer_order_1 · order_line_1 · receipt_1 · sale_stock_1
++-----------+----------+-----------+
+| bucket_id | capacity | available |
++-----------+----------+-----------+
+|         1 |        3 |         2 |
++-----------+----------+-----------+
++---------+--------------------------------------+----------+----------------+----------------+-------------+-----------------+
+| user_id | order_id                             | quantity | subtotal_minor | discount_minor | total_minor | status          |
++---------+--------------------------------------+----------+----------------+----------------+-------------+-----------------+
+|    1001 | 8413328f-3864-4108-ba45-722f987fa151 |        1 |            800 |            100 |         700 | PENDING_PAYMENT |
++---------+--------------------------------------+----------+----------------+----------------+-------------+-----------------+
++--------------------------------------+------------+----------+------------------+
+| order_id                             | item_code  | quantity | line_total_minor |
++--------------------------------------+------------+----------+------------------+
+| 8413328f-3864-4108-ba45-722f987fa151 | cappuccino |        1 |              450 |
+| 8413328f-3864-4108-ba45-722f987fa151 | croissant  |        1 |              350 |
++--------------------------------------+------------+----------+------------------+
++---------------+--------------------------------------+-------------+
+| mysql_version | server_uuid                          | physical_db |
++---------------+--------------------------------------+-------------+
+| 5.6.30        | 70297735-f1f3-11f1-b73d-820281820aa9 | coffee_ds1  |
++---------------+--------------------------------------+-------------+
+ds1 / customer_order_0 · order_line_0 · receipt_0 · sale_stock_0
++-----------+----------+-----------+
+| bucket_id | capacity | available |
++-----------+----------+-----------+
+|         2 |        3 |         2 |
++-----------+----------+-----------+
++---------+--------------------------------------+----------+----------------+----------------+-------------+--------+
+| user_id | order_id                             | quantity | subtotal_minor | discount_minor | total_minor | status |
++---------+--------------------------------------+----------+----------------+----------------+-------------+--------+
+|    1002 | c74d9a02-baaf-46ad-b562-912a52a7e957 |        1 |            800 |            100 |         700 | PAID   |
++---------+--------------------------------------+----------+----------------+----------------+-------------+--------+
++--------------------------------------+------------+----------+------------------+
+| order_id                             | item_code  | quantity | line_total_minor |
++--------------------------------------+------------+----------+------------------+
+| c74d9a02-baaf-46ad-b562-912a52a7e957 | cappuccino |        1 |              450 |
+| c74d9a02-baaf-46ad-b562-912a52a7e957 | croissant  |        1 |              350 |
++--------------------------------------+------------+----------+------------------+
++--------------------------------------+-------------+---------------+
+| order_id                             | total_minor | paid_at_ms    |
++--------------------------------------+-------------+---------------+
+| c74d9a02-baaf-46ad-b562-912a52a7e957 |         700 | 1796616894427 |
++--------------------------------------+-------------+---------------+
+ds1 / customer_order_1 · order_line_1 · receipt_1 · sale_stock_1
++-----------+----------+-----------+
+| bucket_id | capacity | available |
++-----------+----------+-----------+
+|         3 |        3 |         3 |
++-----------+----------+-----------+
++---------+--------------------------------------+----------+----------------+----------------+-------------+-----------+
+| user_id | order_id                             | quantity | subtotal_minor | discount_minor | total_minor | status    |
++---------+--------------------------------------+----------+----------------+----------------+-------------+-----------+
+|    1003 | 43683ca8-7d1f-4bf4-a50d-1c8bb2298fc3 |        1 |            800 |            100 |         700 | CANCELLED |
++---------+--------------------------------------+----------+----------------+----------------+-------------+-----------+
++--------------------------------------+------------+----------+------------------+
+| order_id                             | item_code  | quantity | line_total_minor |
++--------------------------------------+------------+----------+------------------+
+| 43683ca8-7d1f-4bf4-a50d-1c8bb2298fc3 | cappuccino |        1 |              450 |
+| 43683ca8-7d1f-4bf4-a50d-1c8bb2298fc3 | croissant  |        1 |              350 |
++--------------------------------------+------------+----------+------------------+
+场次 23002 · 用户 1002 的已付订单 c74d9a02-baaf-46ad-b562-912a52a7e957 · 物理库 coffee_ds1，订单表 customer_order_0

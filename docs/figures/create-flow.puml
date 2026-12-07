@@ -1,0 +1,47 @@
+@startuml
+skinparam defaultFontName Noto Sans CJK SC
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #233B38
+skinparam ArrowColor #48706B
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 10
+skinparam rectangleBackgroundColor #EFF7F4
+skinparam rectangleBorderColor #60837B
+skinparam databaseBackgroundColor #FAF0DD
+skinparam databaseBorderColor #947440
+skinparam activityBackgroundColor #EFF7F4
+skinparam activityBorderColor #5D8179
+skinparam stateBackgroundColor #EEF5F2
+skinparam stateBorderColor #60837B
+skinparam classBackgroundColor #F0F6F3
+skinparam classBorderColor #688A80
+skinparam sequenceParticipantBackgroundColor #EFF7F4
+skinparam sequenceParticipantBorderColor #60837B
+skinparam sequenceLifeLineBorderColor #9EB0AB
+skinparam noteBackgroundColor #FBF2DF
+skinparam noteBorderColor #BCA374
+start
+:校验身份、幂等键和份数;
+:按 userId 取桶，固定服务端套餐价;
+:事务内尝试写 customer_order;
+:按场次和用户锁定已受理的订单;
+if (读回本次生成的订单号？) then (是)
+  :条件更新本桶 sale_stock;
+  if (扣到足够配额？) then (是)
+    :写卡布奇诺、可颂两条快照;
+    :提交，返回 201;
+  else (否)
+    :回滚订单占位;
+    :返回本桶售罄或活动不存在;
+  endif
+else (否)
+  if (请求键与份数都相同？) then (是)
+    :读旧单明细并重放创建响应;
+  else (否)
+    :返回 409，保留之前的订单;
+  endif
+endif
+stop
+@enduml
