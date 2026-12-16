@@ -12,18 +12,20 @@
 git clone https://github.com/shinnlove/coffee-shop-sharding-demo.git
 cd coffee-shop-sharding-demo
 ./scripts/up.sh
-./scripts/demo.sh
+sale_id=$(date +%s)
+./scripts/demo.sh "$sale_id"
 ```
 
-`demo.sh` 新建场次，让四位买家分别通过 HTTP 下单。它会为 `1002` 模拟拒付、批准和重复批准，为 `1003` 取消订单，最后直连两个 MySQL 打印物理表和订单。拿脚本末行打印的场次号，可以逐桶核对库存。
+`demo.sh` 让四位买家分别通过 HTTP 下单。它会为 `1002` 模拟拒付、批准和重复批准，为 `1003` 取消订单，最后直连两个 MySQL 打印物理表和订单。下面在同一终端用 `$sale_id` 核对刚才的场次。若直接运行 `./scripts/demo.sh`，脚本会自动生成场次号，可从输出末行读到它。
 
 ```bash
 ./scripts/routes.sh > /tmp/coffee-routes.log
 grep 'INSERT INTO receipt_0' /tmp/coffee-routes.log
-# 例如，查默认场次；复核刚才的订单时换成脚本打印的场次号
-./scripts/inspect.sh 1001
-./scripts/check-stock.sh 1001
+./scripts/inspect.sh "$sale_id"
+./scripts/check-stock.sh "$sale_id"
 ```
+
+在待付订单到期前，桶 0、1、2 应各剩 2 份。桶 3 的订单已取消，可售库存恢复到 3 份。可以对照[逐桶核账结果](docs/verification/demo-balance.txt)检查输出。
 
 ## 用户 1002 的订单去了哪里
 
@@ -106,15 +108,18 @@ done
 ./scripts/inspect.sh 1001
 ```
 
-将返回的 UUID 填入 `order_id` 后可继续支付并查小票。`demo.sh` 会自动提取 UUID 并完成同一流程。
+将返回的 UUID 填入 `order_id` 后可继续支付、查询订单并查小票。`demo.sh` 会自动提取 UUID 并完成同一流程。
 
 ```bash
 order_id='填入返回的订单 UUID'
 curl -sS -X POST "http://127.0.0.1:8088/api/v1/orders/$order_id/payments/mock" \
   -H 'X-User-Id: 1002' -H 'Content-Type: application/json' --data '{"outcome":"APPROVE"}'
+curl -sS -H 'X-User-Id: 1002' "http://127.0.0.1:8088/api/v1/orders/$order_id"
 curl -sS -H 'X-User-Id: 1002' "http://127.0.0.1:8088/api/v1/orders/$order_id/receipt"
 ./scripts/check-stock.sh 1001
 ```
+
+**为什么付款成功后重试下单仍显示待付款？** 同一买家在同一场次用相同幂等键和份数重试时，创建接口会重放首次下单的响应，状态仍为 `PENDING_PAYMENT`。要查看当前状态，请用上面的 `GET /api/v1/orders/{id}` 查询，支付成功后应看到 `PAID`。若沿用原键把份数从 1 改为 2，接口会返回 `409 KEY_REUSED`。这三种响应可以在[用户 1002 的 HTTP 记录](docs/verification/demo-http-mysql.txt)中对照。
 
 ## 先打开哪些文件
 
