@@ -17,3 +17,17 @@
 `mvn clean package` 在 JDK 8 构建成功。Shell 已通过 `bash -n`。Compose v2.32.4 成功解析 `compose.yaml`。Maven、Temurin、Ubuntu 三个基础镜像标签均可解析到 AMD64 清单。容器镜像构建和容器启动未执行，端到端结果来自上面的原生运行。
 
 `logic-and-actual-sql.txt` 按场次号及已付订单 UUID 筛选，保留实际绑定值，并将多行 SQL 合成一行。脚本会同时记录表达式改写前后的语句。新开场次的订单号、付款时间与竞态获锁顺序自然会不同。
+
+## 取消了一单，为什么汇总仍是 4 单？
+
+在仓库根目录读取场次 `23002` 的验收记录，无需启动应用或数据库。
+
+```bash
+grep -A 1 -e '/cancel .*user=1003' -e '/23002/summary' docs/verification/demo-http-mysql.txt
+grep -F 'Actual SQL: ds1 ::: UPDATE sale_stock_1' docs/verification/logic-and-actual-sql.txt
+cat docs/verification/demo-balance.txt
+```
+
+1. **看订单数。** 用户 `1003` 取消成功后，`summary` 仍返回 `{"orders":4}`。[订单查询](../../src/main/resources/mapper/OrderMapper.xml)中的 `countBySale` 只按场次统计，已取消的订单也算一单。
+2. **看库存变化。** 桶 3 对应 `ds1` 的 `sale_stock_1`。两条 SQL 先扣 1 份，再加回 1 份。对照[取消逻辑](../../src/main/java/com/example/coffee/service/CheckoutService.java)和[库存 SQL](../../src/main/resources/mapper/StockMapper.xml)，可以看到关单时按原订单份数归还配额。
+3. **看四个桶的合计。** [核账脚本](../../scripts/check-stock.sh)只把待付和已付订单的 `quantity` 计入占用。桶 3 仍有 1 条订单记录，库存占用为 0。四个桶合计占用 `1 + 1 + 1 + 0 = 3` 份，可售 `2 + 2 + 2 + 3 = 9` 份，正好是初始的 12 份。
