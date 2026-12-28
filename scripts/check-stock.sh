@@ -7,6 +7,7 @@ for d in 0 1; do
     for t in 0 1; do
         bucket=$((d*2+t))
         # 同一桶的全部检查共享一个 InnoDB 一致性快照；核对过程中允许顾客继续下单。
+        # 按单核对两条商品明细，避免不同订单的缺行和多行相互抵消。LEFT JOIN 保留零明细订单。
         row=$(physical_mysql "$d" -BN "coffee_ds$d" <<SQL
 SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 START TRANSACTION WITH CONSISTENT SNAPSHOT;
@@ -17,20 +18,27 @@ SELECT COUNT(*),
        COALESCE(SUM(CASE WHEN status IN ('PENDING_PAYMENT','PAID') THEN quantity ELSE 0 END),0),
        COALESCE(SUM(bucket_id<>$bucket OR MOD(user_id,4)<>$bucket),0)
   INTO @orders, @reserved, @bad_route FROM customer_order_$t WHERE sale_id=$sale;
-SELECT COUNT(*) INTO @lines FROM order_line_$t l
-  JOIN customer_order_$t o ON o.bucket_id=l.bucket_id AND o.order_id=l.order_id WHERE o.sale_id=$sale;
+SELECT COALESCE(SUM(line_count),0), COALESCE(SUM(line_count<>2),0)
+  INTO @lines, @bad_lines
+  FROM (
+      SELECT COUNT(l.item_code) AS line_count
+        FROM customer_order_$t o
+        LEFT JOIN order_line_$t l ON l.bucket_id=o.bucket_id AND l.order_id=o.order_id
+       WHERE o.sale_id=$sale
+       GROUP BY o.bucket_id, o.order_id
+  ) AS per_order;
 SELECT COUNT(*) INTO @bad_receipts FROM customer_order_$t o
   LEFT JOIN receipt_$t r ON r.bucket_id=o.bucket_id AND r.order_id=o.order_id
  WHERE o.sale_id=$sale AND
        ((o.status='PAID' AND (r.order_id IS NULL OR r.total_minor<>o.total_minor OR r.currency<>o.currency))
         OR (o.status<>'PAID' AND r.order_id IS NOT NULL));
-SELECT @stock_rows, @capacity, @available, @reserved, @orders, @lines, @bad_receipts, @bad_route;
+SELECT @stock_rows, @capacity, @available, @reserved, @orders, @lines, @bad_lines, @bad_receipts, @bad_route;
 COMMIT;
 SQL
 )
-        read -r stock_rows capacity available reserved orders lines bad_receipts bad_route <<< "$row"
+        read -r stock_rows capacity available reserved orders lines bad_lines bad_receipts bad_route <<< "$row"
         [[ "$stock_rows" == 1 ]] || { echo "缺少库存桶 $bucket" >&2; exit 1; }
-        if (( capacity != available+reserved || lines != 2*orders || bad_receipts != 0 || bad_route != 0 )); then
+        if (( capacity != available+reserved || bad_lines != 0 || bad_receipts != 0 || bad_route != 0 )); then
             echo "核账失败：ds$d 表后缀 $t，请执行 inspect.sh $sale 查原始数据" >&2
             exit 1
         fi
